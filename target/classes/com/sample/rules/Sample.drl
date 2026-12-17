@@ -1,0 +1,772 @@
+package com.sample.rules
+
+import com.sample.Gui;
+import org.kie.api.runtime.KieRuntime;
+
+
+declare enum Question
+    PLAYING_WITH_CHILDREN("Are you playing with children?"),
+    MORE_THAN_TWO_HOURS("Play for more than two hours?"),
+    HARDEST_RULES_EVER("Hardest rules ever?"),
+    ALL_PLAYERS_UNTIL_END("All players in until the end?"),
+    DICE_OR_STRATEGY("Dice battles or 100% strategy?"),
+    HUGE_NERD("Are you a huge nerd?"),
+    HOURS_OF_PREPARATION("Do you want to spend dozens of hours preparing to play?"),
+    LIKE_SPENDING_MONEY("Do you really like spending money?"),
+    BOOMER_DREAMS("Does the name Boomer give you wet dreams?"),
+    EVERYONE_GET_ALONG("Do you think everyone should just get along?"),
+    PRIVATE_INVESTIGATOR("Do you secretly wish you were a dick? (a P.I.)"),
+    MONTY_PYTHON_FAN("Do you have a Monty Python fetish?"),
+    ZOMBIES("Zombies?"),
+    MONSTERS_OR_VIRUSES("Would you rather fight monsters or viruses?"),
+    LIKE_TO_GAMBLE("Do you like to gamble?"),
+    OVER_50("Are you over 50 years old?"),
+    MORE_THAN_TWO_PLAYERS("More than two of you?"),
+    IN_MENSA("Are you in Mensa?"),
+    CHESS_TOO_CLICHE("Chess too cliche?"),
+    PARTY_GAME("Party Game?"),
+    LOOKING_TO_GET_LAID("Looking to get laid?"),
+    EMBARRASS_FRIENDS("Want to embarrass your friends?"),
+    THUG_OR_ARTIST("Do you want to be a thug or an artist?"),
+    CREATIVE_LIAR("Are you a creative liar?"),
+    WORDS_OR_TRIVIA("Words or trivia?"),
+    GOOD_WITH_HANDS("Good with your hands?"),
+    KNOW_IT_ALL("Are you a know it all?"),
+    STRAIGHT_AS("Get straight A's?"),
+    TRAIN_FAN("Do you have a train fetish?"),
+    ENJOY_ECONOMICS("Do you enjoy economics?"),
+    SIMPLE_RULES("Simple Rules?"),
+    WORDS_OR_TILES("Words or tiles?"),
+    CONSTANT_HARD_CHOICES("Constant hard choices?"),
+    FARMING_FAN("Farming fetish?"),
+    MIND_BUYING_TWO_GAMES("Do you mind having to buy two games?"),
+    SERIOUS_GEEKS("Are all players serious board game geeks?"),
+    CARD_BASED("Card/deck based game?"),
+    COMPLEXITY("Complexity?"),
+    PLAN_BEFORE_TURN("Do you like to plan your strat. before your turn?"),
+    TURNS_OR_NO_DOWNTIME("Defined turns or no down-time?"),
+    YOUNGER_THAN_7("Younger than 7?"),
+    CRUSHING_DEFEAT("Let them experience crushing defeat?"),
+    PORTABLE("Portable?"),
+    ONE_WINNER_OR_TEAM("One winner or a team effort?"),
+    GIRLY_GIRLS_ONLY("Girly girls only?"),
+    REAL_RULES_OR_FUN("Real rules or just fun?"),
+    RUBE_GOLDBERG("Rube Goldberg?"),
+    FUN_FOR_ADULTS("Actually fun for adults?");
+    text : String
+end
+
+declare enum Answer
+    YES("Yes"), NO("No"),
+    REAL_RULES("Real rules"), JUST_FUN("Just fun"),
+    DICE("Dice battles"), STRATEGY("100% strategy"),
+    ONE_WINNER("One winner"), TEAM_EFFORT("Team effort"),
+    MONSTERS("Monsters"), VIRUSES("Viruses"),
+    THUG("Thug"), ARTIST("Artist"),
+    WORDS("Words"), TRIVIA("Trivia"),
+    TILES("Tiles"), LESS("Less"),
+    MORE("More"), DEFINED_TURNS("Defined turns"),
+    NO_DOWN_TIME("No down-time");
+    text : String
+end
+
+declare UserAnswer
+    question : Question
+    answer : Answer
+end
+
+
+function void ask(KieRuntime runtime, Question question, Answer first, Answer second) {
+    Answer[] answers = { first, second };
+    String[] labels = { first.getText(), second.getText() };
+    Answer chosen = (Answer) Gui.askSingleChoice("Board game advisor", question.getText(), answers, labels);
+    runtime.insert(new UserAnswer(question, chosen));
+}
+
+
+function void recommend(String game) {
+    Gui.showMessage("Board game advisor", "Your perfect board game is: " + game);
+}
+
+
+rule "Start"
+    when
+    then
+        ask(kcontext.getKieRuntime(), Question.PLAYING_WITH_CHILDREN, Answer.YES, Answer.NO);
+end
+
+
+rule "Ask: Play for more than two hours?"
+    when
+        UserAnswer(question == Question.PLAYING_WITH_CHILDREN, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.MORE_THAN_TWO_HOURS, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Hardest rules ever?"
+    when
+        UserAnswer(question == Question.MORE_THAN_TWO_HOURS, answer == Answer.YES)
+    then
+        ask(kcontext.getKieRuntime(), Question.HARDEST_RULES_EVER, Answer.YES, Answer.NO);
+end
+
+rule "Ask: All players in until the end?"
+    when
+        UserAnswer(question == Question.HARDEST_RULES_EVER, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.ALL_PLAYERS_UNTIL_END, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Dice battles or 100% strategy?"
+    when
+        UserAnswer(question == Question.ALL_PLAYERS_UNTIL_END, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.DICE_OR_STRATEGY, Answer.DICE, Answer.STRATEGY);
+end
+
+rule "Ask: Are you a huge nerd?"
+    when
+        UserAnswer(question == Question.MORE_THAN_TWO_HOURS, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.HUGE_NERD, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Do you want to spend dozens of hours preparing to play?"
+    when
+        UserAnswer(question == Question.HUGE_NERD, answer == Answer.YES)
+    then
+        ask(kcontext.getKieRuntime(), Question.HOURS_OF_PREPARATION, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Do you really like spending money?"
+    when
+        UserAnswer(question == Question.HOURS_OF_PREPARATION, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.LIKE_SPENDING_MONEY, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Does the name Boomer give you wet dreams?"
+    when
+        UserAnswer(question == Question.LIKE_SPENDING_MONEY, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.BOOMER_DREAMS, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Do you think everyone should just get along?"
+    when
+        UserAnswer(question == Question.HUGE_NERD, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.EVERYONE_GET_ALONG, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Do you secretly wish you were a dick? (a P.I.)"
+    when
+        UserAnswer(question == Question.EVERYONE_GET_ALONG, answer == Answer.YES)
+    then
+        ask(kcontext.getKieRuntime(), Question.PRIVATE_INVESTIGATOR, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Do you have a Monty Python fetish?"
+    when
+        UserAnswer(question == Question.PRIVATE_INVESTIGATOR, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.MONTY_PYTHON_FAN, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Zombies?"
+    when
+        UserAnswer(question == Question.MONTY_PYTHON_FAN, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.ZOMBIES, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Would you rather fight monsters or viruses?"
+    when
+        UserAnswer(question == Question.ZOMBIES, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.MONSTERS_OR_VIRUSES, Answer.MONSTERS, Answer.VIRUSES);
+end
+
+rule "Ask: Do you like to gamble?"
+    when
+        UserAnswer(question == Question.EVERYONE_GET_ALONG, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.LIKE_TO_GAMBLE, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Are you over 50 years old?"
+    when
+        UserAnswer(question == Question.LIKE_TO_GAMBLE, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.OVER_50, Answer.YES, Answer.NO);
+end
+
+rule "Ask: More than two of you?"
+    when
+        UserAnswer(question == Question.OVER_50, answer == Answer.YES)
+    then
+        ask(kcontext.getKieRuntime(), Question.MORE_THAN_TWO_PLAYERS, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Are you in Mensa?"
+    when
+        UserAnswer(question == Question.MORE_THAN_TWO_PLAYERS, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.IN_MENSA, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Chess too cliche?"
+    when
+        UserAnswer(question == Question.IN_MENSA, answer == Answer.YES)
+    then
+        ask(kcontext.getKieRuntime(), Question.CHESS_TOO_CLICHE, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Party Game?"
+    when
+        UserAnswer(question == Question.OVER_50, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.PARTY_GAME, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Looking to get laid?"
+    when
+        UserAnswer(question == Question.PARTY_GAME, answer == Answer.YES)
+    then
+        ask(kcontext.getKieRuntime(), Question.LOOKING_TO_GET_LAID, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Want to embarrass your friends?"
+    when
+        UserAnswer(question == Question.LOOKING_TO_GET_LAID, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.EMBARRASS_FRIENDS, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Do you want to be a thug or an artist?"
+    when
+        UserAnswer(question == Question.EMBARRASS_FRIENDS, answer == Answer.YES)
+    then
+        ask(kcontext.getKieRuntime(), Question.THUG_OR_ARTIST, Answer.THUG, Answer.ARTIST);
+end
+
+rule "Ask: Are you a creative liar?"
+    when
+        UserAnswer(question == Question.EMBARRASS_FRIENDS, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.CREATIVE_LIAR, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Words or trivia?"
+    when
+        UserAnswer(question == Question.CREATIVE_LIAR, answer == Answer.YES)
+    then
+        ask(kcontext.getKieRuntime(), Question.WORDS_OR_TRIVIA, Answer.WORDS, Answer.TRIVIA);
+end
+
+rule "Ask: Good with your hands?"
+    when
+        UserAnswer(question == Question.CREATIVE_LIAR, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.GOOD_WITH_HANDS, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Are you a know it all?"
+    when
+        UserAnswer(question == Question.PARTY_GAME, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.KNOW_IT_ALL, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Get straight A's?"
+    when
+        UserAnswer(question == Question.KNOW_IT_ALL, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.STRAIGHT_AS, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Do you have a train fetish?"
+    when
+        UserAnswer(question == Question.STRAIGHT_AS, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.TRAIN_FAN, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Do you enjoy economics?"
+    when
+        UserAnswer(question == Question.TRAIN_FAN, answer == Answer.YES)
+    then
+        ask(kcontext.getKieRuntime(), Question.ENJOY_ECONOMICS, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Simple Rules?"
+    when
+        UserAnswer(question == Question.TRAIN_FAN, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.SIMPLE_RULES, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Words or tiles?"
+    when
+        UserAnswer(question == Question.SIMPLE_RULES, answer == Answer.YES)
+    then
+        ask(kcontext.getKieRuntime(), Question.WORDS_OR_TILES, Answer.WORDS, Answer.TILES);
+end
+
+rule "Ask: Constant hard choices?"
+    when
+        UserAnswer(question == Question.SIMPLE_RULES, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.CONSTANT_HARD_CHOICES, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Farming fetish?"
+    when
+        UserAnswer(question == Question.CONSTANT_HARD_CHOICES, answer == Answer.YES)
+    then
+        ask(kcontext.getKieRuntime(), Question.FARMING_FAN, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Do you mind having to buy two games?"
+    when
+        UserAnswer(question == Question.FARMING_FAN, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.MIND_BUYING_TWO_GAMES, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Are all players serious board game geeks?"
+    when
+        UserAnswer(question == Question.MIND_BUYING_TWO_GAMES, answer == Answer.YES)
+    then
+        ask(kcontext.getKieRuntime(), Question.SERIOUS_GEEKS, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Card/deck based game?"
+    when
+        UserAnswer(question == Question.CONSTANT_HARD_CHOICES, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.CARD_BASED, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Complexity?"
+    when
+        UserAnswer(question == Question.CARD_BASED, answer == Answer.YES)
+    then
+        ask(kcontext.getKieRuntime(), Question.COMPLEXITY, Answer.LESS, Answer.MORE);
+end
+
+rule "Ask: Do you like to plan your strat. before your turn?"
+    when
+        UserAnswer(question == Question.CARD_BASED, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.PLAN_BEFORE_TURN, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Defined turns or no down-time?"
+    when
+        UserAnswer(question == Question.PLAN_BEFORE_TURN, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.TURNS_OR_NO_DOWNTIME, Answer.DEFINED_TURNS, Answer.NO_DOWN_TIME);
+end
+
+rule "Ask: Younger than 7?"
+    when
+        UserAnswer(question == Question.PLAYING_WITH_CHILDREN, answer == Answer.YES)
+    then
+        ask(kcontext.getKieRuntime(), Question.YOUNGER_THAN_7, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Let them experience crushing defeat?"
+    when
+        UserAnswer(question == Question.YOUNGER_THAN_7, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.CRUSHING_DEFEAT, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Portable?"
+    when
+        UserAnswer(question == Question.CRUSHING_DEFEAT, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.PORTABLE, Answer.YES, Answer.NO);
+end
+
+rule "Ask: One winner or a team effort?"
+    when
+        UserAnswer(question == Question.PORTABLE, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.ONE_WINNER_OR_TEAM, Answer.ONE_WINNER, Answer.TEAM_EFFORT);
+end
+
+rule "Ask: Girly girls only?"
+    when
+        UserAnswer(question == Question.YOUNGER_THAN_7, answer == Answer.YES)
+    then
+        ask(kcontext.getKieRuntime(), Question.GIRLY_GIRLS_ONLY, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Real rules or just fun?"
+    when
+        UserAnswer(question == Question.GIRLY_GIRLS_ONLY, answer == Answer.NO)
+    then
+        ask(kcontext.getKieRuntime(), Question.REAL_RULES_OR_FUN, Answer.REAL_RULES, Answer.JUST_FUN);
+end
+
+rule "Ask: Rube Goldberg?"
+    when
+        UserAnswer(question == Question.REAL_RULES_OR_FUN, answer == Answer.JUST_FUN)
+    then
+        ask(kcontext.getKieRuntime(), Question.RUBE_GOLDBERG, Answer.YES, Answer.NO);
+end
+
+rule "Ask: Actually fun for adults?"
+    when
+        UserAnswer(question == Question.REAL_RULES_OR_FUN, answer == Answer.REAL_RULES)
+    then
+        ask(kcontext.getKieRuntime(), Question.FUN_FOR_ADULTS, Answer.YES, Answer.NO);
+end
+
+
+// REGULY Z GRAMI
+
+rule "Recommend: Axis and Allies"
+    when
+        UserAnswer(question == Question.HARDEST_RULES_EVER, answer == Answer.YES)
+    then
+        recommend("Axis and Allies");
+end
+
+rule "Recommend: Le Havre"
+    when
+        UserAnswer(question == Question.ALL_PLAYERS_UNTIL_END, answer == Answer.YES)
+    then
+        recommend("Le Havre");
+end
+
+rule "Recommend: Risk"
+    when
+        UserAnswer(question == Question.DICE_OR_STRATEGY, answer == Answer.DICE)
+    then
+        recommend("Risk");
+end
+
+rule "Recommend: Game of Thrones"
+    when
+        UserAnswer(question == Question.DICE_OR_STRATEGY, answer == Answer.STRATEGY)
+    then
+        recommend("Game of Thrones");
+end
+
+rule "Recommend: Warhammer"
+    when
+        UserAnswer(question == Question.HOURS_OF_PREPARATION, answer == Answer.YES)
+    then
+        recommend("Warhammer");
+end
+
+rule "Recommend: Magic"
+    when
+        UserAnswer(question == Question.LIKE_SPENDING_MONEY, answer == Answer.YES)
+    then
+        recommend("Magic");
+end
+
+rule "Recommend: Battlestar Galactica"
+    when
+        UserAnswer(question == Question.BOOMER_DREAMS, answer == Answer.YES)
+    then
+        recommend("Battlestar Galactica");
+end
+
+rule "Recommend: Cosmic Encounter"
+    when
+        UserAnswer(question == Question.BOOMER_DREAMS, answer == Answer.NO)
+    then
+        recommend("Cosmic Encounter");
+end
+
+rule "Recommend: Arkham Horror"
+    when
+        UserAnswer(question == Question.PRIVATE_INVESTIGATOR, answer == Answer.YES)
+    then
+        recommend("Arkham Horror");
+end
+
+rule "Recommend: Shadows Over Camelot"
+    when
+        UserAnswer(question == Question.MONTY_PYTHON_FAN, answer == Answer.YES)
+    then
+        recommend("Shadows Over Camelot");
+end
+
+rule "Recommend: Last Night on Earth"
+    when
+        UserAnswer(question == Question.ZOMBIES, answer == Answer.YES)
+    then
+        recommend("Last Night on Earth");
+end
+
+rule "Recommend: Dungeon Run"
+    when
+        UserAnswer(question == Question.MONSTERS_OR_VIRUSES, answer == Answer.MONSTERS)
+    then
+        recommend("Dungeon Run");
+end
+
+rule "Recommend: Pandemic"
+    when
+        UserAnswer(question == Question.MONSTERS_OR_VIRUSES, answer == Answer.VIRUSES)
+    then
+        recommend("Pandemic");
+end
+
+rule "Recommend: Rummoli"
+    when
+        UserAnswer(question == Question.LIKE_TO_GAMBLE, answer == Answer.YES)
+    then
+        recommend("Rummoli");
+end
+
+rule "Recommend: Cribbage"
+    when
+        UserAnswer(question == Question.MORE_THAN_TWO_PLAYERS, answer == Answer.YES)
+    then
+        recommend("Cribbage");
+end
+
+rule "Recommend: Backgammon"
+    when
+        UserAnswer(question == Question.IN_MENSA, answer == Answer.NO)
+    then
+        recommend("Backgammon");
+end
+
+rule "Recommend: Go"
+    when
+        UserAnswer(question == Question.CHESS_TOO_CLICHE, answer == Answer.YES)
+    then
+        recommend("Go");
+end
+
+rule "Recommend: Chess"
+    when
+        UserAnswer(question == Question.CHESS_TOO_CLICHE, answer == Answer.NO)
+    then
+        recommend("Chess");
+end
+
+rule "Recommend: Twister"
+    when
+        UserAnswer(question == Question.LOOKING_TO_GET_LAID, answer == Answer.YES)
+    then
+        recommend("Twister");
+end
+
+rule "Recommend: Ca$h'N'Gun$"
+    when
+        UserAnswer(question == Question.THUG_OR_ARTIST, answer == Answer.THUG)
+    then
+        recommend("Ca$h'N'Gun$");
+end
+
+rule "Recommend: Cranium"
+    when
+        UserAnswer(question == Question.THUG_OR_ARTIST, answer == Answer.ARTIST)
+    then
+        recommend("Cranium");
+end
+
+rule "Recommend: Beyond Balderdash"
+    when
+        UserAnswer(question == Question.WORDS_OR_TRIVIA, answer == Answer.WORDS)
+    then
+        recommend("Beyond Balderdash");
+end
+
+rule "Recommend: Wits and Wagers"
+    when
+        UserAnswer(question == Question.WORDS_OR_TRIVIA, answer == Answer.TRIVIA)
+    then
+        recommend("Wits and Wagers");
+end
+
+rule "Recommend: Jenga (DK Edition)"
+    when
+        UserAnswer(question == Question.GOOD_WITH_HANDS, answer == Answer.YES)
+    then
+        recommend("Jenga (DK Edition)");
+end
+
+rule "Recommend: Taboo"
+    when
+        UserAnswer(question == Question.GOOD_WITH_HANDS, answer == Answer.NO)
+    then
+        recommend("Taboo");
+end
+
+rule "Recommend: Trivial Pursuit"
+    when
+        UserAnswer(question == Question.KNOW_IT_ALL, answer == Answer.YES)
+    then
+        recommend("Trivial Pursuit");
+end
+
+rule "Recommend: Scrabble"
+    when
+        UserAnswer(question == Question.STRAIGHT_AS, answer == Answer.YES)
+    then
+        recommend("Scrabble");
+end
+
+rule "Recommend: Steam"
+    when
+        UserAnswer(question == Question.ENJOY_ECONOMICS, answer == Answer.YES)
+    then
+        recommend("Steam");
+end
+
+rule "Recommend: Ticket to Ride"
+    when
+        UserAnswer(question == Question.ENJOY_ECONOMICS, answer == Answer.NO)
+    then
+        recommend("Ticket to Ride");
+end
+
+rule "Recommend: Scattergories"
+    when
+        UserAnswer(question == Question.WORDS_OR_TILES, answer == Answer.WORDS)
+    then
+        recommend("Scattergories");
+end
+
+rule "Recommend: Qwirkle"
+    when
+        UserAnswer(question == Question.WORDS_OR_TILES, answer == Answer.TILES)
+    then
+        recommend("Qwirkle");
+end
+
+rule "Recommend: Agricola"
+    when
+        UserAnswer(question == Question.FARMING_FAN, answer == Answer.YES)
+    then
+        recommend("Agricola");
+end
+
+rule "Recommend: Cities and Knights"
+    when
+        UserAnswer(question == Question.MIND_BUYING_TWO_GAMES, answer == Answer.NO)
+    then
+        recommend("Cities and Knights");
+end
+
+rule "Recommend: Puerto Rico"
+    when
+        UserAnswer(question == Question.SERIOUS_GEEKS, answer == Answer.YES)
+    then
+        recommend("Puerto Rico");
+end
+
+rule "Recommend: Domaine"
+    when
+        UserAnswer(question == Question.SERIOUS_GEEKS, answer == Answer.NO)
+    then
+        recommend("Domaine");
+end
+
+rule "Recommend: Dominion"
+    when
+        UserAnswer(question == Question.COMPLEXITY, answer == Answer.LESS)
+    then
+        recommend("Dominion");
+end
+
+rule "Recommend: 7 Wonders"
+    when
+        UserAnswer(question == Question.COMPLEXITY, answer == Answer.MORE)
+    then
+        recommend("7 Wonders");
+end
+
+rule "Recommend: Settlers of Catan"
+    when
+        UserAnswer(question == Question.PLAN_BEFORE_TURN, answer == Answer.YES)
+    then
+        recommend("Settlers of Catan");
+end
+
+rule "Recommend: Carcassonne"
+    when
+        UserAnswer(question == Question.TURNS_OR_NO_DOWNTIME, answer == Answer.DEFINED_TURNS)
+    then
+        recommend("Carcassonne");
+end
+
+rule "Recommend: Pillars of the Earth"
+    when
+        UserAnswer(question == Question.TURNS_OR_NO_DOWNTIME, answer == Answer.NO_DOWN_TIME)
+    then
+        recommend("Pillars of the Earth");
+end
+
+rule "Recommend: Monopoly"
+    when
+        UserAnswer(question == Question.CRUSHING_DEFEAT, answer == Answer.YES)
+    then
+        recommend("Monopoly");
+end
+
+rule "Recommend: Yahtzee!"
+    when
+        UserAnswer(question == Question.PORTABLE, answer == Answer.YES)
+    then
+        recommend("Yahtzee!");
+end
+
+rule "Recommend: Small World"
+    when
+        UserAnswer(question == Question.ONE_WINNER_OR_TEAM, answer == Answer.ONE_WINNER)
+    then
+        recommend("Small World");
+end
+
+rule "Recommend: Forbidden Island"
+    when
+        UserAnswer(question == Question.ONE_WINNER_OR_TEAM, answer == Answer.TEAM_EFFORT)
+    then
+        recommend("Forbidden Island");
+end
+
+rule "Recommend: Candy Land"
+    when
+        UserAnswer(question == Question.GIRLY_GIRLS_ONLY, answer == Answer.YES)
+    then
+        recommend("Candy Land");
+end
+
+rule "Recommend: Mouse Trap"
+    when
+        UserAnswer(question == Question.RUBE_GOLDBERG, answer == Answer.YES)
+    then
+        recommend("Mouse Trap");
+end
+
+rule "Recommend: Operation"
+    when
+        UserAnswer(question == Question.RUBE_GOLDBERG, answer == Answer.NO)
+    then
+        recommend("Operation");
+end
+
+rule "Recommend: Sorry!"
+    when
+        UserAnswer(question == Question.FUN_FOR_ADULTS, answer == Answer.YES)
+    then
+        recommend("Sorry!");
+end
+
+rule "Recommend: Life"
+    when
+        UserAnswer(question == Question.FUN_FOR_ADULTS, answer == Answer.NO)
+    then
+        recommend("Life");
+end
