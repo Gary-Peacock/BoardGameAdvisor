@@ -1,0 +1,2 @@
+# BoardGameAdvisor
+PUT - AI project
